@@ -1,6 +1,6 @@
 module CPU.Hazard.Hazard (hazard, regConflict, opRegReads, opRegWrites, opMemReads, opMemWrites, memConflict) where
 
-import CLaSH.Prelude
+import Clash.Prelude
 import CPU.Defs (Reg, Addr)
 import CPU.Ops(Op(..))
 

@@ -2,7 +2,7 @@ module CPU.Simulation.Pipeline (Pipeline(..)) where
 
 import CPU.Ops(Op(..), Fetched(..))
 import Text.Printf (printf)
-import CLaSH.Prelude
+import Clash.Prelude
 import CPU.Safety.Stages (Stage(F,D,R,X))
 
 data Pipeline = Pipeline (Fetched F) (Fetched D) (Fetched D) (Fetched R) (Fetched R) (Fetched X) -- uf, d, d', w, w', wb

@@ -3,3 +3,6 @@
 verilog/
 Main
 .DS_Store
+build/
+Main
+Tests

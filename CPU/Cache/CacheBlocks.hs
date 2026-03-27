@@ -1,8 +1,9 @@
+{-# LANGUAGE FlexibleContexts #-}
 module CPU.Cache.CacheBlocks (also, regWrites, memWrites, record) where
 
-import CLaSH.Prelude
+import Clash.Prelude
 import CPU.Ops (Op(..), Fetched(..))
-import CPU.Defs (S, Reg, Addr, W)
+import CPU.Defs (S, Clk, Reg, Addr, W)
 import CPU.Cache.WriteCache as WC (CachedWrite(..), WriteCache, update, empty, lookup)
 import CPU.Safety.Stages (IsStage, Stage(X))
 
@@ -20,7 +21,7 @@ memWrites fetched = case opOf fetched of
     St _      addr -> UnknownWrite addr
     _              -> NoCachedWrite
 
-record :: (KnownNat n, Eq a) => (Fetched X -> CachedWrite a) -> S (Fetched X) -> S (WriteCache n a)
+record :: (Clk, KnownNat n, Eq a, NFDataX a) => (Fetched X -> CachedWrite a) -> S (Fetched X) -> S (WriteCache n a)
 record detector x_op = cache'
     where
     cache = register WC.empty cache'

@@ -1,6 +1,6 @@
 module CPU.Rewrite.RewriteBlocks (microfetchRewrite, dRewrite, rRewrite, xRewrite) where
 
-import CLaSH.Prelude hiding (lookup)
+import Clash.Prelude hiding (lookup)
 import CPU.Defs (Reg, Addr(..), W(..), Jump(..), Predicted(..))
 import CPU.Hazard.Hazard (hazard, opRegReads, opRegWrites, regConflict, opMemReads, opMemWrites, memConflict)
 import CPU.Ops(Op(..), Fetched(..), invalidated)

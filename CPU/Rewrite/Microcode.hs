@@ -1,8 +1,9 @@
+{-# LANGUAGE FlexibleContexts #-}
 module CPU.Rewrite.Microcode (microcode) where
 
 import qualified Prelude as P
-import CLaSH.Prelude hiding (init)
-import CPU.Defs (S, W(..), PC, Write(..), Jump(..))
+import Clash.Prelude hiding (init)
+import CPU.Defs (S, Clk, W(..), PC, Write(..), Jump(..))
 import CPU.Ops(Op(..), Fetched(..), invalidated)
 import CPU.Fetch.Fetch (fetch)
 import CPU.Safety.Stages (Stage(F))
@@ -34,13 +35,13 @@ done (ix, _) = ix == 0
 
 -- We don't want to rewrite this instruction during a jump. The jmp block will
 -- take care of that. We just want to stop stalling.
-microcode :: S Bool -> S (Fetched F) -> S Bool -> S (Bool, Fetched F)
+microcode :: Clk => S Bool -> S (Fetched F) -> S Bool -> S (Bool, Fetched F)
 microcode stall fetched jumping = bundle (fetch_stall, out_fetched)
     where
     input = init <$> fetched
     current = mux rewriting prev_succ input 
     -- If we're jumping, don't keep rewriting the next cycle
-    succ = mux jumping (signal $ init invalidated) $ next <$> current
+    succ = mux jumping (pure $ init invalidated) $ next <$> current
     will_rewrite = (not . done) <$> succ
     prev_succ = regEn (init invalidated) (not <$> stall) succ
     rewriting = (not . done) <$> prev_succ

@@ -1,7 +1,8 @@
+{-# LANGUAGE FlexibleContexts #-}
 module CPU.Hazard.SelfModifying (selfModifying) where
 
-import CLaSH.Prelude 
-import CPU.Defs (Jump(..), PC(..), Addr(..), S)
+import Clash.Prelude
+import CPU.Defs (Jump(..), PC(..), Addr(..), S, Clk)
 import CPU.Ops(Op(..), Fetched(..))
 import CPU.Safety.Stages (Stage(X))
 
@@ -26,7 +27,7 @@ selfModifying' (Fetched (StLit w (Addr addr)) pc pred) vec = if PC addr `matches
     else NoJump
 selfModifying' _ _ = NoJump
 
-selfModifying :: S PC -> S (Fetched X) -> S Jump
+selfModifying :: Clk => S PC -> S (Fetched X) -> S Jump
 selfModifying pc x_op = selfModifying' <$> x_op <*> pcs -- Using current PC causes loop. I'm just registering after execute and using a 5-element list. There is probably a better solution. 
     where
     pcs = register (repeat 0) pcs'

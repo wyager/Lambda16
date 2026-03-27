@@ -1,6 +1,6 @@
 module CPU.Detector.ReadBlocks (memReadBlock, regReadBlock) where
     
-import CLaSH.Prelude hiding (Read)
+import Clash.Prelude hiding (Read)
 import CPU.Defs (Addr, Reg, Read(..))
 import CPU.Ops (Op(..), Fetched(..))
 import CPU.Safety.Stages (Stage(D))

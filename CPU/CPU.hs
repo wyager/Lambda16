@@ -1,7 +1,8 @@
+{-# LANGUAGE FlexibleContexts #-}
 module CPU.CPU (cpu) where
 
-import CLaSH.Prelude hiding (Read)
-import CPU.Defs(S,W,PC,Reg,Write(..),Read,Addr,Jump(..))
+import Clash.Prelude hiding (Read)
+import CPU.Defs(S,Clk,W,PC,Reg,Write(..),Read,Addr,Jump(..))
 import CPU.Ops(Op(..), invalidated, pass)
 import CPU.Fetch.MicroFetch (microfetch)
 import CPU.Rewrite.RewriteBlocks (dRewrite, rRewrite, xRewrite)
@@ -13,12 +14,11 @@ import CPU.Cache.CacheBlocks (also, regWrites, memWrites, record)
 import CPU.Detector.SanityBlock (Sanity(..), dSanity, rSanity, xSanity)
 import CPU.Simulation.Pipeline (Pipeline(..))
 import CPU.Hazard.SelfModifying (selfModifying)
-import Data.Monoid (Monoid, (<>))
 
-type Debug = () 
+type Debug = ()
 --type Debug = (Sanity, Pipeline, WriteCache 8 Reg, WriteCache 8 Reg, WriteCache 8 Reg, Jump, (W,W))
 
-cpu :: S (W,W) -> S (W,W) -> S (PC, Read Addr, Read (Reg, Reg), Write Addr, Write Reg, Bool, Debug)
+cpu :: Clk => S (W,W) -> S (W,W) -> S (PC, Read Addr, Read (Reg, Reg), Write Addr, Write Reg, Bool, Debug)
 cpu mem regs = bundle (mem_read_pc, mem_read, reg_read, mem_write, reg_write, halt, debug)
     where
     (nem_data_1, mem_data_2) = unbundle mem
@@ -44,7 +44,7 @@ cpu mem regs = bundle (mem_read_pc, mem_read, reg_read, mem_write, reg_write, ha
     d_mem_cache = also memWrites r_op r_mem_cache 
     r_mem_cache = record memWrites x_op :: S (WriteCache 8 Addr)
 
-    debug = signal ()
+    debug = pure ()
     --debug = bundle (sanity, pipeline, d_cache, r_cache, cache, d_jump, regs)
     --pipeline = Pipeline <$> f_op <*> d_op <*> d_op' <*> r_op <*> r_op' <*> x_op
     --sanity = (dSanity <$> d_op) <<>> (rSanity <$> r_op) <<>> (xSanity <$> x_op)

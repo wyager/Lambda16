@@ -1,7 +1,11 @@
+{-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DerivingStrategies #-}
 module CPU.Fetch.SimplePredictor (Predictor, PCHash, predictorTap, lookup, empty) where
 
-import CLaSH.Prelude hiding (empty, lookup)
-import CPU.Defs (Predicted(..), PC, S)
+import Clash.Prelude hiding (empty, lookup)
+import CPU.Defs (Predicted(..), PC, S, Clk)
 import CPU.Ops (Fetched, pcOf, predictedOf)
 import qualified CPU.Cache.SetCache as SC
 import CPU.Safety.Stages (Stage(X))
@@ -9,6 +13,8 @@ import CPU.Safety.Stages (Stage(X))
 type PCHash n = (KnownNat n, KnownNat (2^n), n <= 16)
 
 newtype Predictor n m = Predictor (SC.SetCache n m PC (Predicted PC))
+    deriving stock    (Generic)
+    deriving anyclass (NFDataX)
 
 -- Bug? Try replacing these constraints with a type hole. It infers no constraints.
 update :: (PCHash n, KnownNat m) => Predictor n m -> PC -> Predicted PC -> Predictor n m
@@ -30,7 +36,7 @@ lookup (Predictor cache) pc = case SC.lookup cache pc of
 empty :: (PCHash n, KnownNat m) => Predictor n m
 empty = Predictor SC.empty
 
-predictorTap :: (PCHash n, KnownNat m) => S (Fetched X) -> S (Predictor n m)
+predictorTap :: (Clk, PCHash n, KnownNat m) => S (Fetched X) -> S (Predictor n m)
 predictorTap fetched = predictor
     where
     predictor = register empty predictor'

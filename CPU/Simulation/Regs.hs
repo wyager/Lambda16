@@ -1,12 +1,12 @@
+{-# LANGUAGE FlexibleContexts #-}
 module CPU.Simulation.Regs (regs) where
 
 import qualified Prelude as P
-import CLaSH.Prelude
-import CLaSH.Sized.Vector
+import Clash.Prelude
 
-import CPU.Defs (S, Reg, W(..), Write(..))
+import CPU.Defs (S, Clk, Reg, W(..), Write(..))
 
-regs :: Vec 16 W -> S (Reg, Reg) -> S (Write Reg) -> S (W, W)
+regs :: Clk => Vec 16 W -> S (Reg, Reg) -> S (Write Reg) -> S (W, W)
 regs initial r01 write = bundle (r0'', r1'')
     where
     (r0, r1) = unbundle r01

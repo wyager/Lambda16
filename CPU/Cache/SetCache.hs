@@ -1,12 +1,17 @@
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DerivingStrategies #-}
 
 module CPU.Cache.SetCache (SetCache, updateWithKey, update, empty, insert, lookup, delete) where
 
-import CLaSH.Prelude hiding (empty, lookup)
+import Clash.Prelude hiding (empty, lookup)
 import qualified CPU.Cache.AssocCache as Assoc
 import CPU.Cache.Hash (Hash, hash)
 
-newtype SetCache n m k v = SetCache (Vec (2^n) (Assoc.AssocCache m k v)) deriving (Show)
+newtype SetCache n m k v = SetCache (Vec (2^n) (Assoc.AssocCache m k v))
+    deriving stock    (Show, Generic)
+    deriving anyclass (NFDataX)
 
 type Len n = (KnownNat n, KnownNat (2^n))
 

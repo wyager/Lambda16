@@ -1,5 +1,5 @@
 module CPU.Detector.WriteBlocks (memWritebackBlock, regWritebackBlock) where
-import CLaSH.Prelude
+import Clash.Prelude
 import CPU.Defs (Addr, Reg, Write(..))
 import CPU.Ops (Op(..), Fetched(..))
 import CPU.Safety.Stages (Stage(X))

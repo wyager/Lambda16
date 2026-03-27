@@ -2,7 +2,7 @@
 
 module CPU.Safety.Stages (Stage(..), Succ, Pred, IsStage, Rep, rep) where
 
-import CLaSH.Prelude
+import Clash.Prelude
 
 data Stage = F | D | R | X
 
