@@ -19,14 +19,6 @@ cabal install --lib clash-prelude-1.8.2 \
     --constraint="clash-prelude==1.8.2"
 ```
 
-Or use the `fmax-hdl` Docker image which has everything pre-installed:
-
-```bash
-docker run --rm -v $PWD:/src -w /src \
-    us-east1-docker.pkg.dev/gcp-taiga/envfactory/fmax-hdl:v6 \
-    clash --verilog CPU/Adapter.hs
-```
-
 ## Generate HDL
 
 ```bash
