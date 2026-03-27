@@ -17,10 +17,6 @@ ram initial pc addr write = bundle (pc'', addr'')
     addr' = register 0xF0F0 addr
     addr'' = register 0xF0F0 (liftA2 (!!) memory addr')
 
--- In modern Clash, simulation helpers like fromList/sampleN interact with
--- signals that carry hidden clock/reset. We wrap the whole test circuit
--- with withClockResetEnable using the simulation generators so `ram`
--- (which now needs HiddenClockResetEnable) has a context to run in.
 test :: ()
 test = if expected == (P.tail $ P.tail $ actual)
     then ()

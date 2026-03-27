@@ -9,16 +9,9 @@ module CPU.Defs (S,Clk,Addr(..),W(..),Reg(..),PC(..),Write(..),Read(..),Jump(..)
 import Clash.Prelude hiding (Read)
 import Text.Printf (printf)
 
--- Modern Clash (1.x) requires an explicit clock-domain parameter on Signal.
--- We use System (the built-in default domain) throughout. Functions that
--- use sequential primitives (register, regEn) need a HiddenClockResetEnable
--- constraint — Clk is a shorthand for that.
 type S a = Signal System a
 type Clk = HiddenClockResetEnable System
 
--- NFDataX is required by modern Clash for any type used as a register
--- initial value. We derive it via Generic. DerivingStrategies disambiguates
--- between newtype-deriving (Eq, Num, Enum, etc.) and anyclass-deriving (NFDataX).
 newtype Addr = Addr {addr :: BitVector 16} deriving newtype  (Eq, Num, Enum)
                                            deriving stock    (Generic)
                                            deriving anyclass (NFDataX)
