@@ -1,7 +1,9 @@
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DeriveAnyClass #-}
 module CPU.Ops (Op(..), Fetched(..), invalidated, package, parse, pass) where
 
-import CLaSH.Prelude 
+import Clash.Prelude
 import CPU.Defs (W(..), Reg(..), Addr(..), PC(..), Validity(..), Predicted(..))
 import Text.Printf (printf)
 import CPU.Safety.Stages (Stage(F,D,R,X), Rep, rep, IsStage, Succ)
@@ -9,19 +11,20 @@ import CPU.Safety.Stages (Stage(F,D,R,X), Rep, rep, IsStage, Succ)
 data Op = Nop |
           Halt |
           Mov W Reg |
-          Add Reg Reg Reg | 
+          Add Reg Reg Reg |
           Jmp PC |
-          Jeq Reg Reg PC |             
+          Jeq Reg Reg PC |
           Ld Addr Reg | -- Can be replaced with Mov W Reg
-          Ldr Reg Reg Reg | 
+          Ldr Reg Reg Reg |
           Ldr1 Reg Reg |
           Ldr1Lit Addr |
           Ldr2 Reg |
-          St Reg Addr | 
-          StLit W Addr 
-          deriving (Eq, Show)
+          St Reg Addr |
+          StLit W Addr
+          deriving (Eq, Show, Generic, NFDataX)
 
 data Fetched (s :: Stage) = Fetched {opOf :: Op, pcOf :: PC, predictedOf :: Predicted PC}
+    deriving (Generic, NFDataX)
 instance forall s . IsStage s => Show (Fetched s) where 
     show (Fetched op pc pred) = printf "[Fetched@%s [%s] %s %s]" 
       (show (rep :: Rep s))

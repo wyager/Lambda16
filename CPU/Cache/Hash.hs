@@ -1,8 +1,9 @@
 {-# LANGUAGE MultiParamTypeClasses, FlexibleInstances #-}
+{-# LANGUAGE UndecidableInstances #-}
 
 module CPU.Cache.Hash (Hash, hash) where
 
-import CLaSH.Prelude
+import Clash.Prelude
 import CPU.Defs (PC(..))
 
 class Hash a n where

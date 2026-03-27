@@ -1,19 +1,21 @@
 module CPU.Detector.SanityBlock (Sanity(..), dSanity, rSanity, xSanity) where
 
-import CLaSH.Prelude
-import Data.Monoid (Monoid, mempty, mappend)
+import Clash.Prelude
 import CPU.Ops(Op(..), Fetched(..))
 import CPU.Defs(prediction)
 import CPU.Safety.Stages (Stage(F,D,R,X))
 
 data Sanity = Sane | Insane (BitVector 16) deriving Show
 
+-- Since GHC 8.4, Semigroup is a superclass of Monoid.
+instance Semigroup Sanity where
+    (<>) (Insane a) (Insane b) = Insane (a .|. b)
+    (<>) (Insane a) Sane       = Insane a
+    (<>) Sane       (Insane b) = Insane b
+    (<>) Sane       Sane       = Sane
+
 instance Monoid Sanity where
     mempty = Sane
-    mappend (Insane a) (Insane b) = Insane (a .|. b)
-    mappend (Insane a) Sane = Insane a
-    mappend Sane (Insane b) = Insane b
-    mappend Sane Sane = Sane
 
 insane :: Int -> Sanity
 insane x = Insane (shiftL 1 x)

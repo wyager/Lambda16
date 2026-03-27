@@ -1,9 +1,15 @@
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DerivingStrategies #-}
 module CPU.Cache.AssocCache (AssocCache, update, updateWithKey, insert, empty, lookup, delete) where -- (Cache, CachedWrite(..), cache, emptyCache, lookup, unknownWritesTo, writesTo) where
 
-import CLaSH.Prelude hiding (lookup, empty)
+import Clash.Prelude hiding (lookup, empty)
+import Control.Applicative ((<|>))
 import Data.Maybe (isNothing)
 
-newtype AssocCache n k v = AssocCache (Vec n (Maybe (k,v))) deriving (Show)
+newtype AssocCache n k v = AssocCache (Vec n (Maybe (k,v)))
+    deriving stock    (Show, Generic)
+    deriving anyclass (NFDataX)
 
 empty :: KnownNat n => AssocCache n k v
 empty = AssocCache (repeat Nothing)

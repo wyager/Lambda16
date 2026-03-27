@@ -1,12 +1,17 @@
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DerivingStrategies #-}
 module CPU.Cache.WriteCache (WriteCache, CachedWrite(..), update, empty, lookup) where -- (Cache, CachedWrite(..), cache, emptyCache, lookup, unknownWritesTo, writesTo) where
 
-import CLaSH.Prelude hiding (lookup, empty)
+import Clash.Prelude hiding (lookup, empty)
 import qualified CPU.Cache.AssocCache as Assoc
 import CPU.Defs (W, S)
 
-newtype WriteCache n a = WC (Assoc.AssocCache n a W) deriving (Show)
+newtype WriteCache n a = WC (Assoc.AssocCache n a W)
+    deriving stock    (Show, Generic)
+    deriving anyclass (NFDataX)
 
-data CachedWrite a = NoCachedWrite | UnknownWrite a | KnownWrite a W deriving (Show, Eq)
+data CachedWrite a = NoCachedWrite | UnknownWrite a | KnownWrite a W deriving (Show, Eq, Generic, NFDataX)
 
 -- Delete oldest entry *only* if there's a new write
 update :: (KnownNat n, Eq a) => CachedWrite a -> WriteCache n a -> WriteCache n a
